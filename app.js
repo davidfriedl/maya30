@@ -8,7 +8,7 @@ const CONFIG = {
   artist: 'Nele & David',
   album: 'Maya Nr. 30 · 18.12.2026',
   streamUrl: './maya30_podcast.m4a',
-  downloadUrl: 'https://github.com/davidfriedl/maya30/releases/download/v1/maya30_podcast_320kbps.mp3',
+  downloadUrl: './maya30_podcast_320kbps.mp3',
   downloadFilename: 'Maya_Nr30_Podcast.mp3',
   coverUrl: './cover.png',
   storageKey: 'maya30_podcast_pos_v1'
