@@ -10,7 +10,7 @@ const CONFIG = {
   streamUrl: './maya30_podcast.m4a',
   downloadUrl: './maya30_podcast_320kbps.mp3',
   downloadFilename: 'Maya_Nr30_Podcast.mp3',
-  coverUrl: './cover.png',
+  coverUrl: './cover.png?v=2',
   storageKey: 'maya30_podcast_pos_v1'
 };
 
