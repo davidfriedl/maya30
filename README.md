@@ -7,22 +7,13 @@ Mobile-first companion player for Maya's 30th birthday magazine, hosted permanen
 
 ## When the Final Podcast Audio Is Ready (Dec 9)
 
-1. Run `master_and_package_episode.py` on your Descript Master WAV to generate:
-   - `maya30_podcast.m4a` (48 kHz AAC-LC streaming master, `< 92 MB`)
-   - `maya30_podcast_320kbps.mp3` (maximum-quality 320 kbps CBR MP3 download)
-2. Commit and push `maya30_podcast.m4a` to the root of this repository:
-   ```bash
-   cp ~/Podcasts/Maya30_Podcast/05_Final_Release_Web/maya30_podcast.m4a .
-   git add maya30_podcast.m4a
-   git commit -m "Add final Maya Nr. 30 podcast audio"
-   git push
-   ```
-3. Attach `maya30_podcast_320kbps.mp3` to GitHub Release **`v1`** (powers the yellow **„Podcast herunterladen“** button):
-   ```bash
-   gh release create v1 ~/Podcasts/Maya30_Podcast/05_Final_Release_Web/maya30_podcast_320kbps.mp3 \
-     --title "Maya Nr. 30 · Podcast Audio" \
-     --notes "320 kbps MP3 download master"
-   ```
+Replace the 36-second placeholder audio files with your final mastered episode from `master_and_package_episode.py`:
+
+1. **Streaming file (`maya30_podcast.m4a`, `< 95 MB`):**
+   Copy `maya30_podcast.m4a` into this repo root, commit, and push.
+2. **Download file (`maya30_podcast_320kbps.mp3`):**
+   - **If `< 95 MB`** (up to ~40 min at 320 kbps, or ~50 min at 256 kbps): replace `maya30_podcast_320kbps.mp3` right in this repo root and push — zero extra config needed!
+   - **If `> 95 MB`** (for a longer 320 kbps MP3): delete the placeholder `maya30_podcast_320kbps.mp3` from the repo, upload the final MP3 to GitHub Release **`v1`** (supports up to 2 GB), and set `CONFIG.downloadUrl` in `app.js` to `https://github.com/davidfriedl/maya30/releases/download/v1/maya30_podcast_320kbps.mp3`.
 
 ## Print-Ready QR Codes (`qr/`)
 
