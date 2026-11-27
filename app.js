@@ -36,6 +36,7 @@ const CONFIG = {
   // ===========================================================================
   const scene = {
     cloud: document.getElementById('cloud-actor'),
+    cloud2: document.getElementById('cloud-actor-2'),
     bee: document.getElementById('bee-actor'),
     beeWingBack: document.getElementById('bee-wing-back'),
     beeWingFront: document.getElementById('bee-wing-front'),
@@ -90,12 +91,18 @@ const CONFIG = {
   }
 
   function renderScene(t) {
-    // 1. Cloud: drifts slowly across the horizon (exits right, glides back in from left)
+    // 1. Clouds: drift slowly across the horizon at slightly different parallax speeds
     if (scene.cloud) {
       const cloudSpan = 191.0;
       const cloudDx = (((t * 3.1) + 51.5) % cloudSpan) - 51.5;
       const cloudDy = Math.sin(t * 0.42) * 0.65;
       scene.cloud.setAttribute('transform', `translate(${cloudDx.toFixed(2)} ${cloudDy.toFixed(2)})`);
+    }
+    if (scene.cloud2) {
+      const cloud2Span = 184.7;
+      const cloud2Dx = (((t * 2.15) + 131.9) % cloud2Span) - 131.9;
+      const cloud2Dy = (Math.sin(t * 0.36 + 1.4) - Math.sin(1.4)) * 0.55;
+      scene.cloud2.setAttribute('transform', `translate(${cloud2Dx.toFixed(2)} ${cloud2Dy.toFixed(2)})`);
     }
 
     // 2. Bee: flies nose-first across sky, exits left edge, returns seamlessly on right
