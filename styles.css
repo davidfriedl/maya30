@@ -1,0 +1,624 @@
+/* ==========================================================================
+   Maya Nr. 30 · Der Podcast zum Magazin
+   Exact risograph print-magazine design system mirrored from booklet/styles.css
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Fraunces VF';
+  src: url('./fonts/FrauncesVF.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Fraunces VF';
+  src: url('./fonts/FrauncesItalicVF.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Archivo VF';
+  src: url('./fonts/ArchivoVF.ttf') format('truetype');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('./fonts/Newsreader-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('./fonts/Newsreader-Italic.ttf') format('truetype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Caveat';
+  src: url('./fonts/Caveat-Regular.ttf') format('truetype');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --paper: #FFFDF7;
+  --paper-desk: #EDE9DF;
+  --ink: #161616;
+  --red: #EF3B2D;
+  --sky: #A9D8F5;
+  --sky-soft: #CBE7F8;
+  --cobalt: #2F4BDB;
+  --yellow: #FFD23F;
+  --pink: #FF8CC6;
+  --muted: #5D5D5D;
+  --rule: 1.5px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Newsreader', Georgia, serif;
+  line-height: 1.4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Desktop presentation: warm desk mat framing a crisp print A5 sheet */
+@media (min-width: 520px) {
+  body {
+    background: var(--paper-desk);
+    justify-content: center;
+    padding: 28px 16px;
+  }
+}
+
+.sheet {
+  width: 100%;
+  max-width: 440px;
+  min-height: 100dvh;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+@media (min-width: 520px) {
+  .sheet {
+    min-height: auto;
+    border: var(--rule) solid var(--ink);
+    box-shadow: 7px 7px 0 var(--ink);
+  }
+}
+
+/* ---- Magazine Masthead (mirrors Cover U1) ---- */
+.masthead {
+  padding: max(14px, env(safe-area-inset-top)) 20px 18px;
+}
+
+.topline {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-family: 'Archivo VF', -apple-system, sans-serif;
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.mast-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-top: 2px;
+}
+
+.mast-title {
+  font-family: 'Fraunces VF', Georgia, serif;
+  font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144;
+  font-weight: 900;
+  font-size: clamp(64px, 18vw, 82px);
+  line-height: 0.9;
+  letter-spacing: -0.025em;
+  color: var(--red);
+  margin-left: -3px;
+}
+
+.mast-date {
+  text-align: right;
+  padding-bottom: 5px;
+  flex-shrink: 0;
+}
+
+.mast-date .d {
+  font-family: 'Archivo VF', -apple-system, sans-serif;
+  font-stretch: 62%;
+  font-weight: 800;
+  font-size: clamp(28px, 8vw, 35px);
+  line-height: 0.88;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.mast-date .y {
+  font-family: 'Archivo VF', -apple-system, sans-serif;
+  font-weight: 600;
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+/* ---- Risograph Cover Art Band ---- */
+.hero-art {
+  width: 100%;
+  border-top: var(--rule) solid var(--ink);
+  border-bottom: var(--rule) solid var(--ink);
+  background: var(--sky);
+  overflow: hidden;
+  position: relative;
+}
+
+.hero-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Subtle life when playing: sound waves pulse softly & bee floats gently */
+.hero-art .waves {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.is-playing .hero-art .waves {
+  opacity: 1;
+}
+
+.is-playing .hero-art .wave.w1 {
+  animation: wavePulse 1.6s ease-in-out infinite;
+}
+
+.is-playing .hero-art .wave.w2 {
+  animation: wavePulse 1.6s ease-in-out 0.3s infinite;
+}
+
+.is-playing .hero-art .bee-float {
+  animation: beeHover 2.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes wavePulse {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.95; }
+}
+
+@keyframes beeHover {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(0, -1.6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-playing .hero-art .wave,
+  .is-playing .hero-art .bee-float {
+    animation: none;
+  }
+}
+
+/* ---- Main Content Area ---- */
+.content {
+  padding: 20px 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+}
+
+.subtitle-block {
+  text-align: center;
+}
+
+.subtitle-kicker {
+  font-family: 'Fraunces VF', Georgia, serif;
+  font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 36;
+  font-weight: 800;
+  font-size: 21px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.subtitle-hint {
+  margin-top: 4px;
+  font-size: 14.5px;
+  font-style: italic;
+  color: var(--muted);
+}
+
+/* ---- Magazine Audio Player Box (echoes Page 2 #CBE7F8 "So hörst du die Folge") ---- */
+.player-card {
+  background: var(--sky-soft);
+  border: var(--rule) solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  padding: 18px 18px 16px;
+}
+
+/* Auto-resume bar (hidden unless previous playback position exists) */
+.resume-bar {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--yellow);
+  border: 1.25px solid var(--ink);
+  padding: 7px 10px;
+  margin-bottom: 14px;
+  font-family: 'Archivo VF', -apple-system, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.resume-bar.visible {
+  display: flex;
+}
+
+.resume-btn {
+  appearance: none;
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  padding: 5px 10px;
+  font-family: 'Archivo VF', -apple-system, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.resume-btn:active {
+  opacity: 0.8;
+}
+
+/* Scrubber */
+.scrubber-wrap {
+  margin-bottom: 16px;
+}
+
+.seek-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 10px;
+  background: linear-gradient(
+    to right,
+    var(--red) 0%,
+    var(--red) var(--pct, 0%),
+    var(--paper) var(--pct, 0%),
+    var(--paper) 100%
+  );
+  border: var(--rule) solid var(--ink);
+  border-radius: 999px;
+  outline: none;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.seek-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--yellow);
+  border: 2px solid var(--ink);
+  box-shadow: 1.5px 1.5px 0 var(--ink);
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.seek-slider::-webkit-slider-thumb:active {
+  transform: scale(1.12);
+}
+
+.seek-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--yellow);
+  border: 2px solid var(--ink);
+  box-shadow: 1.5px 1.5px 0 var(--ink);
+  cursor: pointer;
+}
+
+.time-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  font-family: 'Archivo VF', -apple-system, sans-serif;
+  font-stretch: 75%;
+  font-weight: 700;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+
+/* Transport Controls */
+.controls {
+  display: grid;
+  grid-template-columns: 46px 52px 72px 52px 46px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.ctrl-spacer {
+  width: 46px;
+}
+
+.btn-skip {
+  appearance: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--rule) solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  font-family: 'Archivo VF', -apple-system, sans-serif;
+  font-stretch: 75%;
+  font-weight: 700;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.btn-skip:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+.btn-play {
+  appearance: none;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--red);
+  color: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 3.5px 3.5px 0 var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.btn-play:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+.btn-play svg {
+  width: 28px;
+  height: 28px;
+  fill: currentColor;
+}
+
+.btn-play .icon-play {
+  margin-left: 3px;
+}
+
+.btn-play .icon-pause {
+  display: none;
+}
+
+.is-playing .btn-play .icon-play {
+  display: none;
+}
+
+.is-playing .btn-play .icon-pause {
+  display: block;
+}
+
+.btn-speed {
+  appearance: none;
+  height: 34px;
+  min-width: 44px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  border: var(--rule) solid var(--ink);
+  box-shadow: 1.5px 1.5px 0 var(--ink);
+  font-family: 'Archivo VF', -apple-system, sans-serif;
+  font-stretch: 75%;
+  font-weight: 700;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  justify-self: end;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.btn-speed:active {
+  transform: translate(1.5px, 1.5px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+.player-status {
+  display: none;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(22, 22, 22, 0.35);
+  text-align: center;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--ink);
+}
+
+.player-status.visible {
+  display: block;
+}
+
+/* ---- Download CTA Button (mirrors yellow cover starburst) ---- */
+.btn-download {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 54px;
+  padding: 12px 16px;
+  background: var(--yellow);
+  color: var(--ink);
+  text-decoration: none;
+  border: var(--rule) solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+.btn-download:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.btn-download.is-disabled {
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.dl-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dl-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dl-icon svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  stroke-width: 2.3;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dl-text {
+  font-family: 'Fraunces VF', Georgia, serif;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  font-weight: 800;
+  font-size: 16.5px;
+  line-height: 1.1;
+}
+
+.dl-pill {
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-family: 'Archivo VF', -apple-system, sans-serif;
+  font-weight: 700;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+/* ---- Magazine Folio Footer ---- */
+.colophon {
+  margin-top: auto;
+  padding: 10px 20px max(18px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.folio-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.folio-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Archivo VF', -apple-system, sans-serif;
+  font-weight: 700;
+  font-size: 10.5px;
+}
+
+.folio-label {
+  font-family: 'Archivo VF', -apple-system, sans-serif;
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.signature {
+  font-family: 'Caveat', cursive;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--ink);
+  transform: rotate(-3deg);
+}
+
+/* Keyboard focus accessibility */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 2.5px solid var(--cobalt);
+  outline-offset: 2px;
+}
