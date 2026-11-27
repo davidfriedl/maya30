@@ -1,7 +1,6 @@
 // =============================================================================
 // Maya Nr. 30 · Der Podcast zum Magazin
-// Audio configuration — once your episode is mastered, place maya30_podcast.m4a
-// in this repo and attach maya30_podcast_320kbps.mp3 to GitHub Release "v1".
+// Audio player + synchronized freeze-on-pause SVG world animation
 // =============================================================================
 const CONFIG = {
   title: 'Maya – der Podcast zum Magazin',
@@ -30,6 +29,205 @@ const CONFIG = {
   const statusEl = document.getElementById('player-status');
   const btnDownload = document.getElementById('btn-download');
 
+  // ===========================================================================
+  // Interactive Living Cover Animator
+  // Single monotonic animTime clock: runs ONLY while audio is playing, freezes
+  // at the exact sub-pixel frame on pause, and resumes seamlessly on play.
+  // ===========================================================================
+  const scene = {
+    cloud: document.getElementById('cloud-actor'),
+    bee: document.getElementById('bee-actor'),
+    beeWingBack: document.getElementById('bee-wing-back'),
+    beeWingFront: document.getElementById('bee-wing-front'),
+    gerStem1: document.getElementById('ger-stem-1'),
+    gerStem2: document.getElementById('ger-stem-2'),
+    gerStem3: document.getElementById('ger-stem-3'),
+    gerLeaves: document.getElementById('ger-leaves'),
+    waves: document.getElementById('waves-actor'),
+    waveL1: document.getElementById('wave-l1'),
+    waveL2: document.getElementById('wave-l2'),
+    waveR1: document.getElementById('wave-r1'),
+    waveR2: document.getElementById('wave-r2'),
+    cat: document.getElementById('cat-actor'),
+    catSit: document.getElementById('cat-sit'),
+    catWalk: document.getElementById('cat-walk'),
+    catSitTail: document.getElementById('cat-sit-tail'),
+    catSitEyesOpen: document.getElementById('cat-sit-eyes-open'),
+    catSitEyesBlink: document.getElementById('cat-sit-eyes-blink'),
+    catWalkTail: document.getElementById('cat-walk-tail'),
+    catWalkHead: document.getElementById('cat-walk-head'),
+    catLegFL: document.getElementById('cat-leg-fl'),
+    catLegFR: document.getElementById('cat-leg-fr'),
+    catLegBL: document.getElementById('cat-leg-bl'),
+    catLegBR: document.getElementById('cat-leg-br')
+  };
+
+  let animTime = 0;
+  let rafId = null;
+  let lastFrameTs = 0;
+
+  // Cat choreography loop across the meadow (starts immediately on Play after 0.15s)
+  // Spot A: x=122 (right, initial cover position)
+  // Spot B: x=54  (left-center, in front of the mountains)
+  // Spot C: x=88  (center-right)
+  const CAT_LOOP = [
+    { type: 'walk', dur: 5.4, x0: 122, x1: 54 },
+    { type: 'sit',  dur: 4.6, x: 54 },
+    { type: 'walk', dur: 3.1, x0: 54,  x1: 88 },
+    { type: 'sit',  dur: 4.4, x: 88 },
+    { type: 'walk', dur: 3.1, x0: 88,  x1: 122 },
+    { type: 'sit',  dur: 4.6, x: 122 }
+  ];
+  const CAT_LOOP_DUR = CAT_LOOP.reduce((acc, seg) => acc + seg.dur, 0);
+
+  function meadowY(x) {
+    const u = (x - 54) / (122 - 54); // 0 at left spot, 1 at right spot
+    return 146.8 + u * 2.2 - Math.sin(u * Math.PI) * 0.5;
+  }
+
+  function easeInOut(u) {
+    return u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+  }
+
+  function renderScene(t) {
+    // 1. Cloud: drifts slowly across the horizon (exits right, glides back in from left)
+    if (scene.cloud) {
+      const cloudSpan = 191.0;
+      const cloudDx = (((t * 3.1) + 51.5) % cloudSpan) - 51.5;
+      const cloudDy = Math.sin(t * 0.42) * 0.65;
+      scene.cloud.setAttribute('transform', `translate(${cloudDx.toFixed(2)} ${cloudDy.toFixed(2)})`);
+    }
+
+    // 2. Bee: flies nose-first across sky, exits left edge, returns seamlessly on right
+    if (scene.bee) {
+      const beeMinX = -26.0;
+      const beeMaxX = 157.5;
+      const beeSpan = beeMaxX - beeMinX;
+      const rawOffset = (54.0 - beeMinX - t * 17.0) % beeSpan;
+      const beeX = ((rawOffset + beeSpan) % beeSpan) + beeMinX;
+      const beeY = 72.0 + Math.sin(t * 2.5) * 2.5 + Math.sin(t * 1.15) * 1.1;
+      const beeRot = -5.0 + (Math.sin(t * 2.5 + 0.5) - Math.sin(0.5)) * 5.2;
+      scene.bee.setAttribute('transform', `translate(${beeX.toFixed(2)} ${beeY.toFixed(2)}) rotate(${beeRot.toFixed(2)}) scale(0.56)`);
+
+      const flap = Math.sin(t * 26.0) * 16.0;
+      if (scene.beeWingBack) scene.beeWingBack.setAttribute('transform', `rotate(${(-flap).toFixed(1)} -1.2 -2)`);
+      if (scene.beeWingFront) scene.beeWingFront.setAttribute('transform', `rotate(${flap.toFixed(1)} 2.4 -2)`);
+    }
+
+    // 3. Geraniums: pot stays planted; stems & foliage sway slowly in the mountain breeze
+    if (scene.gerStem1) {
+      const ramp = Math.min(1, t / 1.0);
+      const gust = 0.65 + 0.35 * Math.sin(t * 0.55);
+      const a1 = ramp * gust * (8.5 * Math.sin(t * 1.25) + 2.4 * Math.sin(t * 2.0 + 0.4));
+      const a2 = ramp * gust * (10.2 * Math.sin(t * 1.15 - 0.55) + 2.8 * Math.sin(t * 1.85 + 1.1));
+      const a3 = ramp * gust * (8.0 * Math.sin(t * 1.35 - 1.1) + 2.2 * Math.sin(t * 2.15 + 1.7));
+      const aL = ramp * gust * (2.6 * Math.sin(t * 1.2 - 0.3));
+      scene.gerStem1.setAttribute('transform', `rotate(${a1.toFixed(2)} 10.2 -5.5)`);
+      scene.gerStem2.setAttribute('transform', `rotate(${a2.toFixed(2)} 18.7 -7.5)`);
+      scene.gerStem3.setAttribute('transform', `rotate(${a3.toFixed(2)} 26.5 -5.5)`);
+      if (scene.gerLeaves) scene.gerLeaves.setAttribute('transform', `rotate(${aL.toFixed(2)} 17 2)`);
+    }
+
+    // 4. Sound waves around the pink headphones
+    if (scene.waves) {
+      const waveVis = Math.min(1, t / 0.45);
+      scene.waves.setAttribute('opacity', waveVis.toFixed(2));
+      const w1 = 0.35 + 0.6 * (0.5 + 0.5 * Math.sin(t * 3.8));
+      const w2 = 0.25 + 0.65 * (0.5 + 0.5 * Math.sin(t * 3.8 - 1.05));
+      if (scene.waveL1) scene.waveL1.setAttribute('opacity', w1.toFixed(2));
+      if (scene.waveR1) scene.waveR1.setAttribute('opacity', w1.toFixed(2));
+      if (scene.waveL2) scene.waveL2.setAttribute('opacity', w2.toFixed(2));
+      if (scene.waveR2) scene.waveR2.setAttribute('opacity', w2.toFixed(2));
+    }
+
+    // 5. Cat: starts sitting at x=122; gets up right away on Play, wanders & rests in a loop
+    if (scene.cat) {
+      const startDelay = 0.15;
+      if (t < startDelay) {
+        scene.catSit.setAttribute('display', '');
+        scene.catWalk.setAttribute('display', 'none');
+        scene.cat.setAttribute('transform', 'translate(122 149) scale(0.42 0.42)');
+        if (scene.catSitTail) scene.catSitTail.setAttribute('transform', '');
+        if (scene.catSitEyesOpen) scene.catSitEyesOpen.setAttribute('display', '');
+        if (scene.catSitEyesBlink) scene.catSitEyesBlink.setAttribute('display', 'none');
+      } else {
+        let lt = (t - startDelay) % CAT_LOOP_DUR;
+        let seg = CAT_LOOP[0];
+        for (let i = 0; i < CAT_LOOP.length; i++) {
+          if (lt < CAT_LOOP[i].dur) {
+            seg = CAT_LOOP[i];
+            break;
+          }
+          lt -= CAT_LOOP[i].dur;
+        }
+
+        if (seg.type === 'walk') {
+          const p = easeInOut(lt / seg.dur);
+          const x = seg.x0 + (seg.x1 - seg.x0) * p;
+          const dir = seg.x1 < seg.x0 ? 1 : -1; // catWalk faces LEFT at +scaleX, RIGHT at -scaleX
+          const stride = t * 7.4;
+          const bob = -Math.abs(Math.sin(stride)) * 0.55;
+          const y = meadowY(x) + bob;
+
+          scene.catSit.setAttribute('display', 'none');
+          scene.catWalk.setAttribute('display', '');
+          scene.cat.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${(0.42 * dir).toFixed(3)} 0.42)`);
+
+          const swing = Math.sin(stride) * 20.0;
+          if (scene.catLegFR) scene.catLegFR.setAttribute('transform', `rotate(${swing.toFixed(1)} -5.5 -10.5)`);
+          if (scene.catLegBL) scene.catLegBL.setAttribute('transform', `rotate(${(swing * 0.9).toFixed(1)} 7.2 -10.5)`);
+          if (scene.catLegFL) scene.catLegFL.setAttribute('transform', `rotate(${(-swing).toFixed(1)} -6.8 -10.5)`);
+          if (scene.catLegBR) scene.catLegBR.setAttribute('transform', `rotate(${(-swing * 0.9).toFixed(1)} 8.6 -10.5)`);
+          if (scene.catWalkTail) scene.catWalkTail.setAttribute('transform', `rotate(${(Math.sin(t * 4.2) * 10.0).toFixed(1)} 10.5 -15.5)`);
+          if (scene.catWalkHead) scene.catWalkHead.setAttribute('transform', `rotate(${(Math.sin(stride) * 2.5).toFixed(1)} -10 -19)`);
+        } else {
+          // Resting cozily at this spot
+          const y = meadowY(seg.x);
+          scene.catSit.setAttribute('display', '');
+          scene.catWalk.setAttribute('display', 'none');
+          scene.cat.setAttribute('transform', `translate(${seg.x.toFixed(2)} ${y.toFixed(2)}) scale(0.42 0.42)`);
+
+          const tailWag = Math.sin(lt * 2.2) * 8.0;
+          if (scene.catSitTail) scene.catSitTail.setAttribute('transform', `rotate(${tailWag.toFixed(1)} 8 -2)`);
+
+          // Cozy blink midway through resting
+          const blinking = (lt > 1.75 && lt < 1.93) || (lt > 3.55 && lt < 3.72);
+          if (scene.catSitEyesOpen) scene.catSitEyesOpen.setAttribute('display', blinking ? 'none' : '');
+          if (scene.catSitEyesBlink) scene.catSitEyesBlink.setAttribute('display', blinking ? '' : 'none');
+        }
+      }
+    }
+  }
+
+  function tickScene(ts) {
+    if (!lastFrameTs) lastFrameTs = ts;
+    const dt = Math.min(0.05, Math.max(0, (ts - lastFrameTs) / 1000));
+    lastFrameTs = ts;
+    animTime += dt;
+    renderScene(animTime);
+    rafId = requestAnimationFrame(tickScene);
+  }
+
+  function startScene() {
+    if (rafId !== null) return;
+    lastFrameTs = 0;
+    rafId = requestAnimationFrame(tickScene);
+  }
+
+  function freezeScene() {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    lastFrameTs = 0;
+  }
+
+  // Render exact initial static pose at t=0
+  renderScene(0);
+
+  // ===========================================================================
+  // Audio Player Controller
+  // ===========================================================================
   const speeds = [1, 1.2, 1.5];
   let speedIdx = 0;
   let isDragging = false;
@@ -57,8 +255,6 @@ const CONFIG = {
     statusEl.classList.toggle('visible', Boolean(msg));
   }
 
-  // Optional ?demo query parameter generates an in-browser acoustic preview
-  // so you can test all player controls on your phone before uploading audio.
   function createDemoWavUrl() {
     const sr = 24000;
     const dur = 24;
@@ -142,7 +338,6 @@ const CONFIG = {
     }
   }
 
-  // Initialize source & download link
   if (isDemoMode) {
     const demoUrl = createDemoWavUrl();
     audio.src = demoUrl;
@@ -188,17 +383,20 @@ const CONFIG = {
     sheet.classList.add('is-playing');
     btnPlay.setAttribute('aria-label', 'Pause');
     resumeBar.classList.remove('visible');
+    startScene();
     if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
   });
 
   audio.addEventListener('pause', () => {
     sheet.classList.remove('is-playing');
     btnPlay.setAttribute('aria-label', 'Abspielen');
+    freezeScene();
     if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
   });
 
   audio.addEventListener('ended', () => {
     sheet.classList.remove('is-playing');
+    freezeScene();
     try { localStorage.removeItem(CONFIG.storageKey); } catch (_) {}
   });
 
@@ -254,7 +452,6 @@ const CONFIG = {
     updateUI();
   });
 
-  // Keyboard shortcuts on desktop
   window.addEventListener('keydown', (e) => {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON' || e.target.tagName === 'A') return;
     if (e.code === 'Space') {
@@ -266,4 +463,5 @@ const CONFIG = {
       btnFwd.click();
     }
   });
+
 })();

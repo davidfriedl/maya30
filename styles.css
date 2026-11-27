@@ -189,46 +189,9 @@ body {
   height: auto;
 }
 
-/* Subtle life when playing: sound waves pulse softly & bee floats gently */
-.hero-art .waves {
-  opacity: 0;
-  transition: opacity 0.35s ease;
-}
-
-.is-playing .hero-art .waves {
-  opacity: 1;
-}
-
-.is-playing .hero-art .wave.w1 {
-  animation: wavePulse 1.6s ease-in-out infinite;
-}
-
-.is-playing .hero-art .wave.w2 {
-  animation: wavePulse 1.6s ease-in-out 0.3s infinite;
-}
-
-.is-playing .hero-art .bee-float {
-  animation: beeHover 2.6s ease-in-out infinite;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-@keyframes wavePulse {
-  0%, 100% { opacity: 0.25; }
-  50% { opacity: 0.95; }
-}
-
-@keyframes beeHover {
-  0%, 100% { transform: translate(0, 0); }
-  50% { transform: translate(0, -1.6px); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .is-playing .hero-art .wave,
-  .is-playing .hero-art .bee-float {
-    animation: none;
-  }
-}
+/* Hero scene animations (bee, cloud, geraniums, wandering cat, waves) are driven
+   by a single rAF clock in app.js so Pause freezes every element in place and Play
+   resumes from the exact frame. */
 
 /* ---- Main Content Area ---- */
 .content {
