@@ -1,0 +1,89 @@
+{
+  "note": "Placeholder timestamps spaced across the 36s verification audio. Replace 'start' values with your final mastered timestamps (MM:SS or seconds) when publishing the final episode.",
+  "chapters": [
+    {
+      "start": "00:00",
+      "num": "•",
+      "kicker": "Intro",
+      "title": "Willkommen in den 30ern",
+      "sub": "Nele & David · So hörst du die Folge"
+    },
+    {
+      "start": "00:03",
+      "num": "1",
+      "kicker": "Frage 1",
+      "title": "Maya beschreiben",
+      "sub": "Wie beschreibst du Maya jemandem, der sie nicht kennt?"
+    },
+    {
+      "start": "00:06",
+      "num": "2",
+      "kicker": "Frage 2",
+      "title": "30 vs. 16 & Kindheit",
+      "sub": "Worüber wäre die 16-jährige Maya überrascht?"
+    },
+    {
+      "start": "00:09",
+      "num": "3",
+      "kicker": "Frage 3",
+      "title": "Plan für die 30er",
+      "sub": "Was wir unbedingt zusammen unternehmen wollen"
+    },
+    {
+      "start": "00:12",
+      "num": "4",
+      "kicker": "Frage 4",
+      "title": "Konkrete Szene",
+      "sub": "Erinnerungen aus Aachen, Karlsruhe & Zürich"
+    },
+    {
+      "start": "00:15",
+      "num": "5",
+      "kicker": "Frage 5",
+      "title": "Bei welcher Krise?",
+      "sub": "Wann rufst du Maya als Erstes an?"
+    },
+    {
+      "start": "00:18",
+      "num": "6",
+      "kicker": "Frage 6",
+      "title": "Vergessener Moment",
+      "sub": "Kleine Augenblicke, die bis heute geblieben sind"
+    },
+    {
+      "start": "00:21",
+      "num": "7",
+      "kicker": "Frage 7",
+      "title": "Vorhersage für die 30er",
+      "sub": "Blick in die Glaskugel für das neue Jahrzehnt"
+    },
+    {
+      "start": "00:24",
+      "num": "8",
+      "kicker": "Frage 8",
+      "title": "Von Maya übernommen",
+      "sub": "Was heute anders ist, weil es dich gibt"
+    },
+    {
+      "start": "00:27",
+      "num": "9",
+      "kicker": "Frage 9",
+      "title": "Story, die Maya oft erzählt",
+      "sub": "Ihre liebsten Klassiker auf jeder Party"
+    },
+    {
+      "start": "00:30",
+      "num": "10",
+      "kicker": "Frage 10",
+      "title": "Abschluss-Toast",
+      "sub": "Mitternacht · Alle Stimmen stoßen an"
+    },
+    {
+      "start": "00:33",
+      "num": "★",
+      "kicker": "Outro",
+      "title": "Auf dein neues Jahrzehnt",
+      "sub": "Nele & David · Alles Gute, Maya!"
+    }
+  ]
+}

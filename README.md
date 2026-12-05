@@ -14,6 +14,8 @@ Replace the 36-second placeholder audio files with your final mastered episode f
 2. **Download file (`maya30_podcast_320kbps.mp3`):**
    - **If `< 95 MB`** (up to ~40 min at 320 kbps, or ~50 min at 256 kbps): replace `maya30_podcast_320kbps.mp3` right in this repo root and push — zero extra config needed!
    - **If `> 95 MB`** (for a longer 320 kbps MP3): delete the placeholder `maya30_podcast_320kbps.mp3` from the repo, upload the final MP3 to GitHub Release **`v1`** (supports up to 2 GB), and set `CONFIG.downloadUrl` in `app.js` to `https://github.com/davidfriedl/maya30/releases/download/v1/maya30_podcast_320kbps.mp3`.
+3. **Chapter timestamps (`chapters.json`):**
+   Update the `"start"` timestamps (`"MM:SS"` or seconds) in `chapters.json` with your final episode timestamps (or drop in the `chapters.json` exported by `analyze_descript_export.py`) and push — the collapsible Chapter Overview updates automatically.
 
 ## Print-Ready QR Codes (`qr/`)
 

@@ -273,6 +273,41 @@ body {
   margin-bottom: 16px;
 }
 
+.slider-track-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 4px;
+}
+
+.chapter-ticks {
+  display: none;
+  position: relative;
+  margin: 4px 11px 0;
+  height: 5px;
+  pointer-events: none;
+}
+
+.chapter-ticks.visible {
+  display: block;
+}
+
+.chapter-tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  background: rgba(22, 22, 22, 0.35);
+  transform: translateX(-50%);
+  border-radius: 1px;
+  transition: background 0.15s ease;
+}
+
+.chapter-tick.passed {
+  background: var(--red);
+}
+
 .seek-slider {
   -webkit-appearance: none;
   appearance: none;
@@ -453,6 +488,378 @@ body {
 
 .player-status.visible {
   display: block;
+}
+
+/* ---- Collapsible Chapter Overview & Risograph Timeline ---- */
+.chapter-drawer[hidden] {
+  display: none !important;
+}
+
+.chapter-drawer {
+  margin: 16px -18px -16px;
+  border-top: var(--rule) solid var(--ink);
+  background: var(--paper);
+}
+
+.chapter-trigger {
+  appearance: none;
+  width: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  border: none;
+  padding: 11px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.14s ease;
+}
+
+.chapter-trigger:hover {
+  background: #FFF9E6;
+}
+
+.chapter-trigger:active {
+  background: #FFF2B8;
+}
+
+.ch-trig-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ch-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--red);
+  color: var(--paper);
+  border: var(--rule) solid var(--ink);
+  font-family: 'Archivo VF', -apple-system, sans-serif;
+  font-stretch: 75%;
+  font-weight: 800;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+@keyframes eqPulse {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+.eq-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1.5px;
+  height: 9px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.eq-bars i {
+  display: block;
+  width: 2px;
+  height: 100%;
+  background: var(--red);
+  border-radius: 1px;
+  transform: scaleY(0.35);
+  transform-origin: bottom;
+}
+
+.is-playing .eq-bars i:nth-child(1) {
+  animation: eqPulse 0.75s ease-in-out infinite;
+}
+
+.is-playing .eq-bars i:nth-child(2) {
+  animation: eqPulse 0.55s ease-in-out 0.15s infinite;
+}
+
+.is-playing .eq-bars i:nth-child(3) {
+  animation: eqPulse 0.85s ease-in-out 0.3s infinite;
+}
+
+.ch-trig-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.ch-trig-kicker {
+  display: flex;
+  align-items: center;
+  font-family: 'Archivo VF', -apple-system, sans-serif;
+  font-weight: 700;
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.ch-trig-title {
+  display: block;
+  font-family: 'Fraunces VF', Georgia, serif;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 1px;
+}
+
+.ch-trig-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.ch-trig-time {
+  font-family: 'Archivo VF', -apple-system, sans-serif;
+  font-stretch: 75%;
+  font-weight: 700;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  background: var(--sky-soft);
+  border: 1.25px solid var(--ink);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.ch-chevron {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1.25px solid var(--ink);
+  background: var(--paper);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.22s ease, background 0.14s ease;
+}
+
+.ch-chevron svg {
+  width: 13px;
+  height: 13px;
+  stroke: var(--ink);
+  stroke-width: 2.4;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chapter-drawer.is-open .ch-chevron {
+  transform: rotate(180deg);
+  background: var(--yellow);
+}
+
+.chapter-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chapter-drawer.is-open .chapter-panel {
+  grid-template-rows: 1fr;
+}
+
+.chapter-panel-inner {
+  overflow: hidden;
+}
+
+.chapter-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 16px;
+  border-top: 1px dashed rgba(22, 22, 22, 0.35);
+  border-bottom: 1px solid rgba(22, 22, 22, 0.12);
+  background: #F8F5EC;
+  font-family: 'Archivo VF', -apple-system, sans-serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.chapter-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 6px 0;
+  max-height: 276px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  position: relative;
+}
+
+.chapter-item {
+  position: relative;
+}
+
+.chapter-item::before {
+  content: '';
+  position: absolute;
+  left: 27px;
+  top: 0;
+  bottom: 0;
+  width: 1.5px;
+  background: rgba(22, 22, 22, 0.24);
+  pointer-events: none;
+}
+
+.chapter-item:first-child::before {
+  top: 50%;
+}
+
+.chapter-item:last-child::before {
+  bottom: 50%;
+}
+
+.chapter-item.is-past::before {
+  background: var(--ink);
+}
+
+.chapter-row {
+  appearance: none;
+  width: 100%;
+  min-height: 48px;
+  background: transparent;
+  color: var(--ink);
+  border: none;
+  padding: 8px 16px 8px 18px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  cursor: pointer;
+  text-align: left;
+  position: relative;
+  transition: background 0.12s ease;
+}
+
+.chapter-row:hover {
+  background: rgba(203, 231, 248, 0.45);
+}
+
+.chapter-item.is-active .chapter-row {
+  background: #FFF2B8;
+}
+
+.tl-node {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: var(--rule) solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Archivo VF', -apple-system, sans-serif;
+  font-stretch: 75%;
+  font-size: 9.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+}
+
+.chapter-item.is-past .tl-node {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.chapter-item.is-active .tl-node {
+  background: var(--red);
+  color: var(--paper);
+  box-shadow: 0 0 0 2.5px #FFF2B8, 0 0 0 4px var(--red);
+}
+
+.tl-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.tl-title {
+  display: block;
+  font-family: 'Fraunces VF', Georgia, serif;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  font-weight: 700;
+  font-size: 13.5px;
+  line-height: 1.22;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chapter-item.is-past .tl-title {
+  color: #4A4A4A;
+}
+
+.tl-sub {
+  display: block;
+  font-family: 'Newsreader', Georgia, serif;
+  font-style: italic;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 1px;
+}
+
+.tl-mini-prog {
+  display: none;
+  margin-top: 5px;
+  height: 3px;
+  width: 100%;
+  background: rgba(22, 22, 22, 0.14);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.chapter-item.is-active .tl-mini-prog {
+  display: block;
+}
+
+.tl-mini-fill {
+  display: block;
+  height: 100%;
+  background: var(--red);
+  width: 0%;
+  transition: width 0.25s linear;
+}
+
+.tl-time {
+  font-family: 'Archivo VF', -apple-system, sans-serif;
+  font-stretch: 75%;
+  font-weight: 700;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.chapter-item.is-active .tl-time {
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.1px solid var(--ink);
+  border-radius: 999px;
+  padding: 1px 6px;
 }
 
 /* ---- Download CTA Button (mirrors yellow cover starburst) ---- */

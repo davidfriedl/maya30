@@ -9,6 +9,7 @@ const CONFIG = {
   streamUrl: './maya30_podcast.m4a',
   downloadUrl: './maya30_podcast_320kbps.mp3',
   downloadFilename: 'Maya_Nr30_Podcast.mp3',
+  chaptersUrl: './chapters.json',
   coverUrl: './cover.png?v=2',
   storageKey: 'maya30_podcast_pos_v1'
 };
@@ -21,6 +22,7 @@ const CONFIG = {
   const btnFwd = document.getElementById('btn-fwd');
   const btnSpeed = document.getElementById('btn-speed');
   const seek = document.getElementById('seek');
+  const chapterTicksEl = document.getElementById('chapter-ticks');
   const tCur = document.getElementById('t-cur');
   const tTotal = document.getElementById('t-total');
   const resumeBar = document.getElementById('resume-bar');
@@ -28,6 +30,15 @@ const CONFIG = {
   const resumeBtn = document.getElementById('resume-btn');
   const statusEl = document.getElementById('player-status');
   const btnDownload = document.getElementById('btn-download');
+
+  // Collapsible Chapter Overview elements
+  const chDrawer = document.getElementById('chapter-drawer');
+  const chTrigger = document.getElementById('chapter-trigger');
+  const chBadge = document.getElementById('ch-badge');
+  const chKickerText = document.getElementById('ch-kicker-text');
+  const chTrigTitle = document.getElementById('ch-trig-title');
+  const chTrigTime = document.getElementById('ch-trig-time');
+  const chTimeline = document.getElementById('chapter-timeline');
 
   // ===========================================================================
   // Interactive Living Cover Animator
@@ -233,6 +244,259 @@ const CONFIG = {
   renderScene(0);
 
   // ===========================================================================
+  // Collapsible Chapter Timeline Controller
+  // Accepts chapters.json in either { chapters: [...] } or [...] format,
+  // with start times as seconds (1165) or "MM:SS" / "H:MM:SS" strings.
+  // ===========================================================================
+  let chapters = [];
+  let lastActiveChapterIdx = -1;
+  let renderedTickDuration = 0;
+  let pendingSeekSec = null;
+
+  function applyPendingSeek() {
+    if (pendingSeekSec === null) return;
+    if (audio.readyState < 1 || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+    const target = Math.min(pendingSeekSec, Math.max(0, audio.duration - 0.2));
+    pendingSeekSec = null;
+    try {
+      audio.currentTime = target;
+    } catch (_) {}
+  }
+
+  function parseTimestampSec(val) {
+    if (typeof val === 'number' && Number.isFinite(val)) return Math.max(0, val);
+    if (typeof val !== 'string') return 0;
+    const parts = val.trim().split(':').map(Number);
+    if (parts.some((n) => !Number.isFinite(n))) return 0;
+    if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+    if (parts.length === 2) return parts[0] * 60 + parts[1];
+    return Math.max(0, parts[0] || 0);
+  }
+
+  function normalizeChapters(rawData) {
+    const list = Array.isArray(rawData) ? rawData : (Array.isArray(rawData?.chapters) ? rawData.chapters : []);
+    return list
+      .map((item, idx) => {
+        const start = parseTimestampSec(item.start ?? item.start_sec ?? item.time ?? 0);
+        const title = String(item.title || `Kapitel ${idx + 1}`).trim();
+        const sub = item.sub != null ? String(item.sub).trim() : (item.speaker && item.speaker !== 'Kapitel' ? String(item.speaker).trim() : '');
+        const num = item.num != null ? String(item.num) : String(idx + 1);
+        const kicker = item.kicker ? String(item.kicker) : '';
+        return { start, title, sub, num, kicker };
+      })
+      .sort((a, b) => a.start - b.start);
+  }
+
+  function getActiveChapterIdx(curSec) {
+    if (!chapters.length) return -1;
+    let idx = 0;
+    for (let i = 0; i < chapters.length; i++) {
+      if (curSec >= chapters[i].start - 0.05) idx = i;
+      else break;
+    }
+    return idx;
+  }
+
+  function renderChapterTimeline() {
+    if (!chDrawer || !chTimeline) return;
+    if (!chapters.length) {
+      chDrawer.hidden = true;
+      if (chapterTicksEl) {
+        chapterTicksEl.innerHTML = '';
+        chapterTicksEl.classList.remove('visible');
+      }
+      return;
+    }
+
+    chDrawer.hidden = false;
+    chTimeline.innerHTML = '';
+
+    chapters.forEach((ch, idx) => {
+      const li = document.createElement('li');
+      li.className = 'chapter-item';
+      li.dataset.chIdx = String(idx);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chapter-row';
+      btn.addEventListener('click', () => jumpToChapter(idx));
+
+      const node = document.createElement('span');
+      node.className = 'tl-node';
+      node.textContent = ch.num;
+
+      const body = document.createElement('span');
+      body.className = 'tl-body';
+
+      const titleEl = document.createElement('span');
+      titleEl.className = 'tl-title';
+      titleEl.textContent = ch.title;
+      body.appendChild(titleEl);
+
+      if (ch.sub) {
+        const subEl = document.createElement('span');
+        subEl.className = 'tl-sub';
+        subEl.textContent = ch.sub;
+        body.appendChild(subEl);
+      }
+
+      const miniProg = document.createElement('span');
+      miniProg.className = 'tl-mini-prog';
+      const miniFill = document.createElement('span');
+      miniFill.className = 'tl-mini-fill';
+      miniProg.appendChild(miniFill);
+      body.appendChild(miniProg);
+
+      const timeEl = document.createElement('span');
+      timeEl.className = 'tl-time';
+      timeEl.textContent = fmtTime(ch.start);
+
+      btn.append(node, body, timeEl);
+      li.appendChild(btn);
+      chTimeline.appendChild(li);
+    });
+
+    renderedTickDuration = 0;
+    renderScrubberTicks(Number.isFinite(audio.duration) ? audio.duration : 0);
+    updateChapterUI(audio.currentTime || 0, Number.isFinite(audio.duration) ? audio.duration : 0, false);
+  }
+
+  function renderScrubberTicks(dur) {
+    if (!chapterTicksEl) return;
+    if (!chapters.length || !(dur > 0)) {
+      chapterTicksEl.innerHTML = '';
+      chapterTicksEl.classList.remove('visible');
+      return;
+    }
+    if (Math.abs(renderedTickDuration - dur) < 0.5) return;
+    renderedTickDuration = dur;
+
+    chapterTicksEl.innerHTML = '';
+    let count = 0;
+    chapters.forEach((ch, idx) => {
+      if (idx === 0 || ch.start <= 0 || ch.start >= dur) return;
+      const pct = (ch.start / dur) * 100;
+      const tick = document.createElement('span');
+      tick.className = 'chapter-tick';
+      tick.dataset.tickIdx = String(idx);
+      tick.style.left = `${pct.toFixed(2)}%`;
+      chapterTicksEl.appendChild(tick);
+      count++;
+    });
+    chapterTicksEl.classList.toggle('visible', count > 0);
+  }
+
+  function updateChapterUI(curSec, durSec, allowAutoScroll) {
+    if (!chapters.length || !chDrawer || chDrawer.hidden) return;
+
+    renderScrubberTicks(durSec);
+    const activeIdx = getActiveChapterIdx(curSec);
+    if (activeIdx < 0) return;
+
+    const ch = chapters[activeIdx];
+    const nextStart = activeIdx + 1 < chapters.length
+      ? chapters[activeIdx + 1].start
+      : (durSec > ch.start ? durSec : ch.start + 1);
+    const span = Math.max(0.5, nextStart - ch.start);
+    const chPct = Math.max(0, Math.min(100, ((curSec - ch.start) / span) * 100));
+
+    if (chBadge) chBadge.textContent = ch.num;
+    if (chKickerText) {
+      const prefix = ch.kicker ? `${ch.kicker} · ` : '';
+      chKickerText.textContent = `${prefix}Kapitel ${activeIdx + 1} / ${chapters.length}`;
+    }
+    if (chTrigTitle) chTrigTitle.textContent = ch.title;
+    if (chTrigTime) chTrigTime.textContent = fmtTime(ch.start);
+
+    if (chapterTicksEl) {
+      chapterTicksEl.querySelectorAll('.chapter-tick').forEach((tk) => {
+        const idx = Number(tk.dataset.tickIdx);
+        tk.classList.toggle('passed', curSec >= chapters[idx].start - 0.05);
+      });
+    }
+
+    const chapterChanged = activeIdx !== lastActiveChapterIdx;
+    lastActiveChapterIdx = activeIdx;
+
+    if (chTimeline) {
+      chTimeline.querySelectorAll('.chapter-item').forEach((li) => {
+        const idx = Number(li.dataset.chIdx);
+        const isActive = idx === activeIdx;
+        li.classList.toggle('is-past', idx < activeIdx);
+        li.classList.toggle('is-active', isActive);
+        const rowBtn = li.querySelector('.chapter-row');
+        if (rowBtn) {
+          if (isActive) rowBtn.setAttribute('aria-current', 'true');
+          else rowBtn.removeAttribute('aria-current');
+        }
+        if (isActive) {
+          const fill = li.querySelector('.tl-mini-fill');
+          if (fill) fill.style.width = `${chPct.toFixed(1)}%`;
+          if (allowAutoScroll && chapterChanged && chDrawer.classList.contains('is-open')) {
+            li.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          }
+        }
+      });
+    }
+  }
+
+  function jumpToChapter(idx) {
+    const ch = chapters[idx];
+    if (!ch) return;
+    resumeBar.classList.remove('visible');
+    lastActiveChapterIdx = -1;
+
+    const dur = Number.isFinite(audio.duration) ? audio.duration : 0;
+    const target = dur > 0 ? Math.min(ch.start, Math.max(0, dur - 0.2)) : ch.start;
+
+    if (audio.readyState >= 1 && dur > 0) {
+      pendingSeekSec = null;
+      audio.currentTime = target;
+      if (Math.abs(audio.currentTime - target) > 0.5) {
+        pendingSeekSec = target;
+      }
+      updateUI();
+    } else {
+      pendingSeekSec = target;
+      tCur.textContent = fmtTime(target);
+      updateChapterUI(target, dur, true);
+    }
+
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.then === 'function') {
+      playPromise.then(() => {
+        applyPendingSeek();
+        updateUI();
+      }).catch(() => {});
+    }
+  }
+
+  if (chTrigger && chDrawer) {
+    chTrigger.addEventListener('click', () => {
+      const isOpen = chDrawer.classList.toggle('is-open');
+      chTrigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      if (isOpen && chTimeline) {
+        const activeEl = chTimeline.querySelector('.chapter-item.is-active');
+        if (activeEl) {
+          setTimeout(() => activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 140);
+        }
+      }
+    });
+  }
+
+  async function loadChapters() {
+    try {
+      const res = await fetch(CONFIG.chaptersUrl, { cache: 'no-cache' });
+      if (!res.ok) return;
+      const data = await res.json();
+      chapters = normalizeChapters(data);
+      renderChapterTimeline();
+    } catch (_) {
+      // Silently keep chapter drawer hidden if chapters.json isn't present
+    }
+  }
+
+  // ===========================================================================
   // Audio Player Controller
   // ===========================================================================
   const speeds = [1, 1.2, 1.5];
@@ -327,6 +591,7 @@ const CONFIG = {
       seek.value = Math.round(pct * 10);
       setSliderPct(pct);
       tCur.textContent = fmtTime(cur);
+      updateChapterUI(cur, dur, true);
     }
     tTotal.textContent = dur > 0 ? fmtTime(dur) : '--:--';
 
@@ -357,14 +622,17 @@ const CONFIG = {
     btnDownload.setAttribute('download', CONFIG.downloadFilename);
   }
 
+  loadChapters();
+
   audio.addEventListener('loadedmetadata', () => {
     isAudioReady = true;
     if (!isDemoMode) showStatus('');
     btnDownload.classList.remove('is-disabled');
     setupMediaSession();
+    applyPendingSeek();
     updateUI();
 
-    if (!isDemoMode) {
+    if (!isDemoMode && pendingSeekSec === null) {
       try {
         const saved = parseFloat(localStorage.getItem(CONFIG.storageKey) || '0');
         if (saved > 15 && audio.duration && saved < audio.duration - 20) {
@@ -379,6 +647,13 @@ const CONFIG = {
       } catch (_) {}
     }
   });
+
+  audio.addEventListener('canplay', () => {
+    applyPendingSeek();
+    updateUI();
+  });
+
+  audio.addEventListener('seeked', updateUI);
 
   audio.addEventListener('error', () => {
     isAudioReady = false;
@@ -447,7 +722,9 @@ const CONFIG = {
     const pct = parseFloat(seek.value) / 10;
     setSliderPct(pct);
     if (Number.isFinite(audio.duration)) {
-      tCur.textContent = fmtTime((pct / 100) * audio.duration);
+      const previewSec = (pct / 100) * audio.duration;
+      tCur.textContent = fmtTime(previewSec);
+      updateChapterUI(previewSec, audio.duration, false);
     }
   });
 
@@ -470,5 +747,4 @@ const CONFIG = {
       btnFwd.click();
     }
   });
-
 })();
