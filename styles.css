@@ -977,14 +977,6 @@ body {
   color: var(--ink);
 }
 
-.signature {
-  font-family: 'Caveat', cursive;
-  font-size: 24px;
-  line-height: 1;
-  color: var(--ink);
-  transform: rotate(-3deg);
-}
-
 /* Keyboard focus accessibility */
 button:focus-visible,
 a:focus-visible,
