@@ -6,12 +6,12 @@ const CONFIG = {
   title: 'Maya – der Podcast zum Magazin',
   artist: 'Nele & David',
   album: 'Maya Nr. 30 · 18.12.2026',
-  streamUrl: './maya30_podcast.m4a',
-  downloadUrl: './maya30_podcast_320kbps.mp3',
-  downloadFilename: 'Maya_Nr30_Podcast.mp3',
-  chaptersUrl: './chapters.json',
+  streamUrl: './maya30_podcast.m4a?v=20261208',
+  downloadUrl: './maya30_podcast.m4a?v=20261208',
+  downloadFilename: 'Maya_Nr30_Podcast.m4a',
+  chaptersUrl: './chapters.json?v=20261208',
   coverUrl: './cover.png?v=2',
-  storageKey: 'maya30_podcast_pos_v1'
+  storageKey: 'maya30_podcast_pos_v2'
 };
 
 (() => {
@@ -277,7 +277,7 @@ const CONFIG = {
     const list = Array.isArray(rawData) ? rawData : (Array.isArray(rawData?.chapters) ? rawData.chapters : []);
     return list
       .map((item, idx) => {
-        const start = parseTimestampSec(item.start ?? item.start_sec ?? item.time ?? 0);
+        const start = parseTimestampSec(item.start_sec ?? item.start ?? item.time ?? 0);
         const title = String(item.title || `Kapitel ${idx + 1}`).trim();
         const sub = item.sub != null ? String(item.sub).trim() : (item.speaker && item.speaker !== 'Kapitel' ? String(item.speaker).trim() : '');
         const num = item.num != null ? String(item.num) : String(idx + 1);

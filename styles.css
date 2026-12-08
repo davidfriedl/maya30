@@ -636,6 +636,7 @@ body {
   border: 1.25px solid var(--ink);
   border-radius: 999px;
   padding: 2px 8px;
+  white-space: nowrap;
 }
 
 .ch-chevron {
@@ -852,6 +853,7 @@ body {
   font-variant-numeric: tabular-nums;
   color: var(--muted);
   flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .chapter-item.is-active .tl-time {

@@ -1,89 +1,136 @@
 {
-  "note": "Placeholder timestamps spaced across the 36s verification audio. Replace 'start' values with your final mastered timestamps (MM:SS or seconds) when publishing the final episode.",
+  "title": "Maya Nr. 30 · Der Podcast zum Magazin",
+  "artist": "Nele & David (mit Freunden & Familie)",
+  "total_duration_sec": 8633.915,
+  "total_duration_hms": "2:23:54",
   "chapters": [
     {
       "start": "00:00",
+      "start_sec": 0.0,
       "num": "•",
       "kicker": "Intro",
-      "title": "Willkommen in den 30ern",
-      "sub": "Nele & David · So hörst du die Folge"
+      "title": "Hallo Maya!",
+      "sub": "Alle 31 Stimmen · Freunde & Familie"
     },
     {
-      "start": "00:03",
+      "start": "00:53",
+      "start_sec": 53.24,
+      "num": "•",
+      "kicker": "Willkommen",
+      "title": "Dein Geburtstagspodcast",
+      "sub": "Nele & David"
+    },
+    {
+      "start": "02:12",
+      "start_sec": 132.196,
       "num": "1",
       "kicker": "Frage 1",
       "title": "Maya beschreiben",
-      "sub": "Wie beschreibst du Maya jemandem, der sie nicht kennt?"
+      "sub": "11 Stimmen · Freunde & Familie"
     },
     {
-      "start": "00:06",
+      "start": "16:25",
+      "start_sec": 985.24,
+      "num": "★",
+      "kicker": "Magazin · S. 8",
+      "title": "Maya in Zahlen",
+      "sub": "Nele & David"
+    },
+    {
+      "start": "18:23",
+      "start_sec": 1102.612,
       "num": "2",
       "kicker": "Frage 2",
       "title": "30 vs. 16 & Kindheit",
-      "sub": "Worüber wäre die 16-jährige Maya überrascht?"
+      "sub": "10 Stimmen · Familie & Karlsruhe"
     },
     {
-      "start": "00:09",
+      "start": "37:31",
+      "start_sec": 2250.527,
       "num": "3",
       "kicker": "Frage 3",
       "title": "Plan für die 30er",
-      "sub": "Was wir unbedingt zusammen unternehmen wollen"
+      "sub": "12 Stimmen · Freunde & Familie"
     },
     {
-      "start": "00:12",
+      "start": "52:13",
+      "start_sec": 3132.522,
       "num": "4",
-      "kicker": "Frage 4",
-      "title": "Konkrete Szene",
-      "sub": "Erinnerungen aus Aachen, Karlsruhe & Zürich"
+      "kicker": "Frage 4 · Teil 1",
+      "title": "Konkrete Szene (Teil 1)",
+      "sub": "11 Stimmen · Freunde & Familie"
     },
     {
-      "start": "00:15",
+      "start": "1:02:34",
+      "start_sec": 3754.347,
+      "num": "✦",
+      "kicker": "Werbung",
+      "title": "Kurvex (Zürich Pharma)",
+      "sub": "Nele & David"
+    },
+    {
+      "start": "1:04:12",
+      "start_sec": 3852.227,
+      "num": "4",
+      "kicker": "Frage 4 · Teil 2",
+      "title": "Konkrete Szene (Teil 2)",
+      "sub": "9 Stimmen · Aachen, Karlsruhe & Zürich"
+    },
+    {
+      "start": "1:20:37",
+      "start_sec": 4836.6,
       "num": "5",
       "kicker": "Frage 5",
-      "title": "Bei welcher Krise?",
-      "sub": "Wann rufst du Maya als Erstes an?"
+      "title": "Krise",
+      "sub": "7 Stimmen · Karlsruhe & Zürich"
     },
     {
-      "start": "00:18",
+      "start": "1:26:00",
+      "start_sec": 5160.402,
       "num": "6",
       "kicker": "Frage 6",
       "title": "Vergessener Moment",
-      "sub": "Kleine Augenblicke, die bis heute geblieben sind"
+      "sub": "9 Stimmen · Freunde & Familie"
     },
     {
-      "start": "00:21",
+      "start": "1:38:18",
+      "start_sec": 5897.735,
       "num": "7",
       "kicker": "Frage 7",
       "title": "Vorhersage für die 30er",
-      "sub": "Blick in die Glaskugel für das neue Jahrzehnt"
+      "sub": "10 Stimmen · Freunde & Familie"
     },
     {
-      "start": "00:24",
+      "start": "1:49:52",
+      "start_sec": 6591.927,
       "num": "8",
       "kicker": "Frage 8",
       "title": "Von Maya übernommen",
-      "sub": "Was heute anders ist, weil es dich gibt"
+      "sub": "6 Stimmen · Freunde & Familie"
     },
     {
-      "start": "00:27",
+      "start": "2:00:14",
+      "start_sec": 7214.457,
       "num": "9",
       "kicker": "Frage 9",
       "title": "Story, die Maya oft erzählt",
-      "sub": "Ihre liebsten Klassiker auf jeder Party"
+      "sub": "4 Stimmen · Aachen, Karlsruhe & Zürich"
     },
     {
-      "start": "00:30",
+      "start": "2:04:14",
+      "start_sec": 7453.687,
       "num": "10",
       "kicker": "Frage 10",
       "title": "Abschluss-Toast",
-      "sub": "Mitternacht · Alle Stimmen stoßen an"
+      "sub": "31 Stimmen · Freunde & Familie"
     },
     {
-      "start": "00:33",
-      "num": "★",
+      "start": "2:21:43",
+      "start_sec": 8502.848,
+      "num": "♪",
       "kicker": "Outro",
-      "title": "Auf dein neues Jahrzehnt",
-      "sub": "Nele & David · Alles Gute, Maya!"
+      "title": "Geburtstagslied für Maya",
+      "sub": "Nele & David"
     }
   ]
 }

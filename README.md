@@ -2,20 +2,16 @@
 
 Mobile-first companion player for Maya's 30th birthday magazine, hosted permanently on GitHub Pages:
 
-**Live URL (QR + NFC Target):** `https://davidfriedl.github.io/maya30/`  
-**Interactive Sound Preview (before audio upload):** `https://davidfriedl.github.io/maya30/?demo`
+**Live URL (QR + NFC Target):** `https://davidfriedl.github.io/maya30/`
 
-## When the Final Podcast Audio Is Ready (Dec 9)
+## Live Audio Setup (Final 2:23:54 Mastered Episode)
 
-Replace the 36-second placeholder audio files with your final mastered episode from `master_and_package_episode.py`:
-
-1. **Streaming file (`maya30_podcast.m4a`, `< 95 MB`):**
-   Copy `maya30_podcast.m4a` into this repo root, commit, and push.
-2. **Download file (`maya30_podcast_320kbps.mp3`):**
-   - **If `< 95 MB`** (up to ~40 min at 320 kbps, or ~50 min at 256 kbps): replace `maya30_podcast_320kbps.mp3` right in this repo root and push — zero extra config needed!
-   - **If `> 95 MB`** (for a longer 320 kbps MP3): delete the placeholder `maya30_podcast_320kbps.mp3` from the repo, upload the final MP3 to GitHub Release **`v1`** (supports up to 2 GB), and set `CONFIG.downloadUrl` in `app.js` to `https://github.com/davidfriedl/maya30/releases/download/v1/maya30_podcast_320kbps.mp3`.
-3. **Chapter timestamps (`chapters.json`):**
-   Update the `"start"` timestamps (`"MM:SS"` or seconds) in `chapters.json` with your final episode timestamps (or drop in the `chapters.json` exported by `analyze_descript_export.py`) and push — the collapsible Chapter Overview updates automatically.
+- **Streaming & Direct Download (`maya30_podcast.m4a`, `< 95 MB`):** Encoded directly from the lossless `Maya30_Final_Master.wav` at `48 kHz` Stereo AAC-LC (`+faststart`) with all **16 embedded chapters**, hosted same-origin on GitHub Pages for instant, never-expiring iOS Safari streaming & scrubbing.
+- **Chapters (`chapters.json`):** All 16 final chapters (Intro + F01–F10 + Maya in Zahlen + Werbung Kurvex + Outro & Geburtstagslied) with exact millisecond cue timestamps.
+- **Optional Upgrade to Full 345 MB `320 kbps` MP3 Download (GitHub Release `v1`):**
+  GitHub caps individual git repo files at `100 MB`. If you want the yellow **Podcast herunterladen** button to serve the full `345 MB` `Maya30_Podcast_Final_320kbps.mp3` (from Google Drive) instead of the ~90 MB M4A:
+  1. Create a GitHub Release tagged **`v1`** on `davidfriedl/maya30` and upload `Maya30_Podcast_Final_320kbps.mp3` (up to 2 GB supported).
+  2. Set `CONFIG.downloadUrl` in `app.js` to `https://github.com/davidfriedl/maya30/releases/download/v1/Maya30_Podcast_Final_320kbps.mp3`, `CONFIG.downloadFilename` to `'Maya_Nr30_Podcast.mp3'`, and the `.dl-pill` badge in `index.html` back to `MP3`.
 
 ## Print-Ready QR Codes (`qr/`)
 
